@@ -9,7 +9,7 @@
             --card-bg: rgba(255, 255, 255, 0.95);
             --card-border: #1a472a;
             --text-color: #1a472a;
-            --select-color: #007bff; /* Borda Azul como solicitado */
+            --select-color: #007bff;
             --correct-color: #2ecc71;
             --incorrect-color: #e74c3c;
         }
@@ -28,7 +28,7 @@
             flex-direction: column;
             align-items: center;
             min-height: 100vh;
-            overflow-x: hidden;
+            overflow: hidden; /* Evita scrolling */
         }
 
         body::before {
@@ -100,42 +100,44 @@
 
         @media screen and (orientation: portrait) {
             body {
-                padding: 10px 10px 40px 10px; 
+                padding: 10px 10px 30px 10px; /* Garante espaço na parte inferior */
             }
-            header { text-align: center; margin-bottom: 10px; }
-            h1 { margin: 5px 0; font-size: 1.8rem; }
-            button { padding: 8px 20px; font-size: 1rem; }
+            header { text-align: center; margin-bottom: 8px; }
+            h1 { margin: 2px 0; font-size: 1.6rem; }
+            button { padding: 6px 16px; font-size: 0.9rem; }
             
             .game-board { 
-                grid-template-columns: repeat(3, min(30vw, 18vh)); 
-                grid-auto-rows: min(30vw, 18vh); 
-                gap: 10px; 
-                margin-top: 10px; 
-                margin-bottom: 30px; 
+                /* 3 colunas por 5 linhas ajustado para caber perfeitamente na viewport sem scroll */
+                grid-template-columns: repeat(3, min(26vw, 13vh)); 
+                grid-auto-rows: min(26vw, 13vh); 
+                gap: 8px; 
+                margin-top: 5px; 
+                margin-bottom: 25px; 
             }
-            .card-text { font-size: clamp(0.8rem, 4vw, 1.5rem); }
+            .card-text { font-size: clamp(0.7rem, 3.2vw, 1.2rem); }
         }
 
         @media screen and (orientation: landscape) {
             body { 
-                padding: 5px 10px 40px 10px; 
+                padding: 5px 10px 20px 10px; 
                 justify-content: flex-start; 
             }
             header { 
                 display: flex; justify-content: space-between; align-items: center; 
-                margin-bottom: 5px; padding: 0 10px; 
+                margin-bottom: 4px; padding: 0 10px; 
             }
-            h1 { margin: 0; font-size: 1.5rem; text-align: left; }
-            button { padding: 5px 12px; font-size: 0.9rem; }
+            h1 { margin: 0; font-size: 1.3rem; text-align: left; }
+            button { padding: 4px 10px; font-size: 0.85rem; }
             
             .game-board { 
-                grid-template-columns: repeat(5, min(18vw, 24vh)); 
-                grid-auto-rows: min(18vw, 24vh); 
-                gap: 10px; 
-                margin-top: 5px; 
-                margin-bottom: 20px;
+                /* 5 colunas por 3 linhas reduzido para segurança máxima contra corte de tela */
+                grid-template-columns: repeat(5, min(15vw, 20vh)); 
+                grid-auto-rows: min(15vw, 20vh); 
+                gap: 8px; 
+                margin-top: 4px; 
+                margin-bottom: 15px;
             }
-            .card-text { font-size: clamp(0.7rem, 2.5vh, 1.2rem); padding: 2px; }
+            .card-text { font-size: clamp(0.6rem, 2.2vh, 1.1rem); padding: 1px; }
         }
 
         .card {
