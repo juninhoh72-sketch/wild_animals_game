@@ -18,24 +18,27 @@
             box-sizing: border-box;
         }
 
-        /* O segredo da responsividade absoluta: body travado em 100vh/100vw com Flexbox */
-        body {
+        /* Correção principal: usar height 100% no HTML/BODY evita o bug da barra de endereços do celular (que ocorre com 100vh) */
+        html, body {
+            height: 100%;
             margin: 0;
-            padding: 15px 15px 30px 15px; /* Espaço nos 4 cantos, com uma margem extra inferior */
-            height: 100vh;
-            width: 100vw;
+            overflow: hidden;
+            touch-action: none; /* Evita pull-to-refresh e scroll nativo */
+        }
+
+        body {
+            padding: 10px 10px 20px 10px; /* Margem segura inferior */
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
             display: flex;
             flex-direction: column;
             align-items: center;
-            overflow: hidden; /* Bloqueia permanentemente o scrolling */
         }
 
         body::before {
             content: "";
             position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
+            top: 0; left: 0; width: 100%; height: 100%;
             background-image: 
                 radial-gradient(#4caf50 15%, transparent 16%), 
                 radial-gradient(#4caf50 15%, transparent 16%);
@@ -46,15 +49,15 @@
             pointer-events: none;
         }
 
-        /* O Header ocupa apenas o espaço que precisa */
         header {
-            flex: 0 0 auto; /* Não cresce, não encolhe */
+            flex: 0 0 auto; /* Header não cresce e não encolhe */
             width: 100%;
             max-width: 1000px;
             z-index: 10;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            padding-bottom: 8px;
         }
 
         h1 {
@@ -96,10 +99,11 @@
             display: block;
         }
 
-        /* A grade ocupa TODO O RESTO DA TELA automaticamente */
+        /* O board agora tem height: 100% e min-height: 0 para ser forçado a caber na tela */
         .game-board {
-            flex: 1 1 auto; /* Cresce para ocupar todo o espaço restante do body */
-            min-height: 0; /* Essencial para o grid encolher se necessário */
+            flex: 1 1 auto;
+            height: 100%;
+            min-height: 0; /* REGRA DE OURO: Permite que a grade encolha se precisar */
             width: 100%;
             max-width: 1000px;
             display: grid;
@@ -108,33 +112,31 @@
 
         @media screen and (orientation: portrait) {
             header {
-                flex-direction: column; /* Empilha o título e o botão */
-                gap: 10px;
-                margin-bottom: 15px;
+                flex-direction: column;
+                gap: 5px;
             }
-            h1 { font-size: 1.8rem; }
+            h1 { font-size: 1.6rem; }
+            button { padding: 6px 12px; font-size: 0.9rem; }
             .game-board { 
-                /* Usa fr (frações). Isso faz o CSS calcular matematicamente o espaço sem precisar de medidas fixas! */
                 grid-template-columns: repeat(3, 1fr); 
                 grid-template-rows: repeat(5, 1fr); 
-                gap: 8px; 
+                gap: 6px; 
             }
-            .card-text { font-size: clamp(0.7rem, 3.5vw, 1.5rem); }
+            .card-text { font-size: clamp(10px, 2.5vh, 20px); }
         }
 
         @media screen and (orientation: landscape) {
             header {
-                flex-direction: row; /* Lado a lado */
-                margin-bottom: 10px;
+                flex-direction: row;
             }
-            h1 { font-size: 1.5rem; }
+            h1 { font-size: 1.4rem; }
+            button { padding: 5px 10px; font-size: 0.85rem; }
             .game-board { 
-                /* Divide exatamente em 5 colunas e 3 linhas perfeitas */
                 grid-template-columns: repeat(5, 1fr); 
                 grid-template-rows: repeat(3, 1fr); 
-                gap: 10px; 
+                gap: 8px; 
             }
-            .card-text { font-size: clamp(0.6rem, 2.5vh, 1.2rem); }
+            .card-text { font-size: clamp(10px, 3vh, 22px); }
         }
 
         .card {
@@ -150,17 +152,19 @@
             padding: 4px;
             position: relative;
             width: 100%;
-            height: 100%; /* Força o card a preencher sua célula da grid */
+            height: 100%;
+            min-height: 0; /* Evita que o conteúdo da carta force o tamanho para fora da grade */
+            min-width: 0;
         }
 
         .card:active:not(.hidden) { transform: scale(0.96); }
-        .card.selected { border-color: var(--select-color); box-shadow: 0 0 15px var(--select-color); transform: scale(1.05); z-index: 12; }
+        .card.selected { border-color: var(--select-color); box-shadow: 0 0 10px var(--select-color); transform: scale(1.05); z-index: 12; }
         .card.correct { animation: blinkGreen 0.6s ease-in-out; z-index: 13; }
         .card.incorrect { animation: blinkRed 0.6s ease-in-out; z-index: 13; }
         .card.hidden { opacity: 0; pointer-events: none; transform: scale(0.8); }
 
-        @keyframes blinkGreen { 0%, 100% { border-color: var(--select-color); box-shadow: 0 0 15px var(--select-color); } 50% { border-color: var(--correct-color); box-shadow: 0 0 25px var(--correct-color); } }
-        @keyframes blinkRed { 0%, 100% { border-color: var(--select-color); box-shadow: 0 0 15px var(--select-color); } 50% { border-color: var(--incorrect-color); box-shadow: 0 0 25px var(--incorrect-color); } }
+        @keyframes blinkGreen { 0%, 100% { border-color: var(--select-color); box-shadow: 0 0 10px var(--select-color); } 50% { border-color: var(--correct-color); box-shadow: 0 0 20px var(--correct-color); } }
+        @keyframes blinkRed { 0%, 100% { border-color: var(--select-color); box-shadow: 0 0 10px var(--select-color); } 50% { border-color: var(--incorrect-color); box-shadow: 0 0 20px var(--incorrect-color); } }
 
         .card-img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
         .card-text { font-weight: 900; color: var(--text-color); text-align: center; white-space: nowrap; overflow: visible; width: 100%; user-select: none; text-transform: uppercase; }
